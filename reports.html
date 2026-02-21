@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reports</title>
+    <title>Business Intelligence Dashboard</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <div class="dashboard">
@@ -20,7 +21,7 @@
                 <a href="products.html"><i class="fas fa-box"></i> Products</a>
                 <a href="customers.html"><i class="fas fa-users"></i> Customers</a>
                 <a href="sales.html"><i class="fas fa-history"></i> Sales History</a>
-                <a href="reports.html" class="active"><i class="fas fa-chart-bar"></i> Reports</a>
+                <a href="reports.html" class="active"><i class="fas fa-chart-bar"></i> Business Intelligence</a>
             </nav>
         </div>
 
@@ -28,77 +29,209 @@
         <div class="main-content">
             <!-- Top Bar -->
             <div class="top-bar">
-                <h2>Reports</h2>
+                <h2>Business Intelligence Dashboard</h2>
                 <div class="user-info">
                     <span id="userName"></span>
                     <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
                 </div>
             </div>
 
-            <!-- Report Tabs -->
+            <!-- Business Health Score -->
+            <div class="card mb-4" id="healthScore">
+                <div class="card-header">
+                    <h3><i class="fas fa-heartbeat"></i> Business Health</h3>
+                </div>
+                <div id="healthContent">Loading...</div>
+            </div>
+
+            <!-- Real-time Metrics -->
+            <div class="stats-grid" id="realtimeMetrics">
+                <div class="stat-card">
+                    <h4><i class="fas fa-clock"></i> Today's Sales</h4>
+                    <div class="value" id="todaySales">-</div>
+                </div>
+                <div class="stat-card">
+                    <h4><i class="fas fa-dollar-sign"></i> Today's Revenue</h4>
+                    <div class="value" id="todayRevenue">-</div>
+                </div>
+                <div class="stat-card">
+                    <h4><i class="fas fa-shopping-bag"></i> Avg Transaction</h4>
+                    <div class="value" id="avgTransaction">-</div>
+                </div>
+                <div class="stat-card">
+                    <h4><i class="fas fa-users"></i> Unique Customers</h4>
+                    <div class="value" id="uniqueCustomers">-</div>
+                </div>
+            </div>
+
+            <!-- Sales Forecast Chart -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> 7-Day Sales Forecast</h3>
+                </div>
+                <div style="height: 300px; padding: 1rem;">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabs for different BI views -->
             <div class="card">
                 <div class="card-header">
                     <div class="flex gap-2">
-                        <button class="btn btn-primary" onclick="showReport('sales')">Sales Report</button>
-                        <button class="btn" onclick="showReport('inventory')">Inventory Report</button>
-                        <button class="btn" onclick="showReport('products')">Top Products</button>
+                        <button class="btn btn-primary" onclick="showBITab('inventory')">
+                            <i class="fas fa-boxes"></i> Inventory Intelligence
+                        </button>
+                        <button class="btn" onclick="showBITab('customers')">
+                            <i class="fas fa-user-tag"></i> Customer Insights
+                        </button>
+                        <button class="btn" onclick="showBITab('pricing')">
+                            <i class="fas fa-tags"></i> Price Optimization
+                        </button>
+                        <button class="btn" onclick="showBITab('employees')">
+                            <i class="fas fa-users-cog"></i> Employee Performance
+                        </button>
+                        <button class="btn" onclick="showBITab('analytics')">
+                            <i class="fas fa-chart-pie"></i> Advanced Analytics
+                        </button>
                     </div>
                 </div>
 
-                <!-- Sales Report -->
-                <div id="salesReport" class="report-section">
-                    <h3>Sales Report</h3>
+                <!-- Inventory Intelligence -->
+                <div id="inventoryTab" class="bi-tab">
+                    <div class="stats-grid" id="inventoryStats"></div>
+                    <div class="table-container mt-4">
+                        <h4>Reorder Suggestions</h4>
+                        <table id="reorderTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Current Stock</th>
+                                    <th>Daily Sales</th>
+                                    <th>Days Left</th>
+                                    <th>Suggested Order</th>
+                                    <th>Urgency</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Customer Insights -->
+                <div id="customersTab" class="bi-tab" style="display: none;">
+                    <div class="stats-grid" id="customerSegments"></div>
+                    <div class="table-container mt-4">
+                        <h4>At-Risk Customers</h4>
+                        <table id="atRiskTable">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Last Purchase</th>
+                                    <th>Total Spent</th>
+                                    <th>Churn Risk</th>
+                                    <th>Risk Level</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Price Optimization -->
+                <div id="pricingTab" class="bi-tab" style="display: none;">
+                    <div class="table-container">
+                        <h4>Price Optimization Suggestions</h4>
+                        <table id="pricingTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Current Price</th>
+                                    <th>Suggested Price</th>
+                                    <th>Change</th>
+                                    <th>Reason</th>
+                                    <th>Confidence</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Employee Performance -->
+                <div id="employeesTab" class="bi-tab" style="display: none;">
+                    <div class="table-container">
+                        <h4>Employee Performance</h4>
+                        <table id="employeeTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Role</th>
+                                    <th>Transactions</th>
+                                    <th>Total Sales</th>
+                                    <th>Avg Transaction</th>
+                                    <th>Unique Customers</th>
+                                    <th>Preferred Payment</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Advanced Analytics -->
+                <div id="analyticsTab" class="bi-tab" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4>Peak Hours</h4>
+                            <div id="peakHoursChart" style="height: 200px;">
+                                <canvas id="peakHoursCanvas"></canvas>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Payment Methods</h4>
+                            <div id="paymentChart" style="height: 200px;">
+                                <canvas id="paymentCanvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
                     
-                    <div class="flex gap-4 mb-4">
-                        <div class="form-group" style="flex: 1;">
-                            <label>Start Date</label>
-                            <input type="date" id="salesStartDate" class="form-control">
-                        </div>
-                        <div class="form-group" style="flex: 1;">
-                            <label>End Date</label>
-                            <input type="date" id="salesEndDate" class="form-control">
-                        </div>
-                        <div class="form-group" style="display: flex; align-items: flex-end;">
-                            <button class="btn btn-primary" onclick="loadSalesReport()">Generate</button>
-                        </div>
+                    <div class="table-container mt-4">
+                        <h4>Top Products (Last 6 Months)</h4>
+                        <table id="topProductsTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Times Sold</th>
+                                    <th>Quantity Sold</th>
+                                    <th>Revenue</th>
+                                    <th>Profit</th>
+                                    <th>Margin</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
                     </div>
-
-                    <div id="salesReportData"></div>
-                </div>
-
-                <!-- Inventory Report -->
-                <div id="inventoryReport" class="report-section" style="display: none;">
-                    <h3>Inventory Report</h3>
-                    <button class="btn btn-primary mb-4" onclick="loadInventoryReport()">Generate</button>
-                    <div id="inventoryReportData"></div>
-                </div>
-
-                <!-- Top Products Report -->
-                <div id="productsReport" class="report-section" style="display: none;">
-                    <h3>Top Selling Products</h3>
-                    
-                    <div class="flex gap-4 mb-4">
-                        <div class="form-group" style="flex: 1;">
-                            <label>Start Date</label>
-                            <input type="date" id="productsStartDate" class="form-control">
-                        </div>
-                        <div class="form-group" style="flex: 1;">
-                            <label>End Date</label>
-                            <input type="date" id="productsEndDate" class="form-control">
-                        </div>
-                        <div class="form-group" style="display: flex; align-items: flex-end;">
-                            <button class="btn btn-primary" onclick="loadProductsReport()">Generate</button>
-                        </div>
-                    </div>
-
-                    <div id="productsReportData"></div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Action Modal for Price Changes -->
+    <div id="priceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Apply Price Change</h3>
+                <span class="close" onclick="closeModal('priceModal')">&times;</span>
+            </div>
+            <div id="priceModalContent"></div>
+        </div>
+    </div>
+
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
-    <script src="js/reports.js"></script>
+    <script src="js/bi-dashboard.js"></script>
 </body>
 </html>
