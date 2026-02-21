@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS - Point of Sale</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-cash-register"></i> POS System</h3>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="pos.html" class="active"><i class="fas fa-shopping-cart"></i> Point of Sale</a>
+                <a href="products.html"><i class="fas fa-box"></i> Products</a>
+                <a href="customers.html"><i class="fas fa-users"></i> Customers</a>
+                <a href="sales.html"><i class="fas fa-history"></i> Sales History</a>
+                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <h2>Point of Sale</h2>
+                <div class="user-info">
+                    <span id="userName"></span>
+                    <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+
+            <!-- POS Container -->
+            <div class="pos-container">
+                <!-- Products Grid -->
+                <div>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchProduct" placeholder="Search products by name or barcode...">
+                    </div>
+                    
+                    <div class="product-grid" id="productGrid">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+
+                <!-- Cart -->
+                <div class="cart-container">
+                    <h3>Shopping Cart</h3>
+                    
+                    <div class="cart-items" id="cartItems">
+                        <p class="text-center">No items in cart</p>
+                    </div>
+                    
+                    <div class="cart-total">
+                        <div class="cart-total-row">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="cart-total-row">
+                            <span>Tax (10%):</span>
+                            <span id="tax">$0.00</span>
+                        </div>
+                        <div class="cart-total-row total">
+                            <span>Total:</span>
+                            <span id="total">$0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="customer">Customer (Optional)</label>
+                        <select id="customer" class="form-control">
+                            <option value="">Walk-in Customer</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment Method</label>
+                        <select id="paymentMethod" class="form-control">
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="mobile_payment">Mobile Payment</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-success" style="width: 100%;" onclick="processSale()">
+                        <i class="fas fa-check"></i> Process Sale
+                    </button>
+                    
+                    <button class="btn btn-danger" style="width: 100%; margin-top: 0.5rem;" onclick="clearCart()">
+                        <i class="fas fa-trash"></i> Clear Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Sale Complete!</h3>
+                <span class="close" onclick="closeModal('receiptModal')">&times;</span>
+            </div>
+            <div id="receiptContent"></div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="closeModal('receiptModal')">
+                <i class="fas fa-print"></i> Print Receipt
+            </button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/pos.js"></script>
+</body>
+</html>

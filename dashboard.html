@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-cash-register"></i> POS System</h3>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="pos.html"><i class="fas fa-shopping-cart"></i> Point of Sale</a>
+                <a href="products.html"><i class="fas fa-box"></i> Products</a>
+                <a href="customers.html"><i class="fas fa-users"></i> Customers</a>
+                <a href="sales.html"><i class="fas fa-history"></i> Sales History</a>
+                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <h2>Dashboard</h2>
+                <div class="user-info">
+                    <span id="userName"></span>
+                    <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="stats">
+                <div class="stat-card">
+                    <h4><i class="fas fa-box"></i> Total Products</h4>
+                    <div class="value" id="totalProducts">-</div>
+                </div>
+                <div class="stat-card">
+                    <h4><i class="fas fa-users"></i> Total Customers</h4>
+                    <div class="value" id="totalCustomers">-</div>
+                </div>
+                <div class="stat-card">
+                    <h4><i class="fas fa-shopping-cart"></i> Today's Sales</h4>
+                    <div class="value" id="todaySales">-</div>
+                </div>
+                <div class="stat-card">
+                    <h4><i class="fas fa-dollar-sign"></i> Today's Revenue</h4>
+                    <div class="value" id="todayRevenue">-</div>
+                </div>
+            </div>
+
+            <!-- Recent Sales -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Recent Sales</h3>
+                </div>
+                <div class="table-container">
+                    <table id="recentSales">
+                        <thead>
+                            <tr>
+                                <th>Invoice</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Low Stock Alert -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3>Low Stock Alert</h3>
+                </div>
+                <div class="table-container">
+                    <table id="lowStock">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Current Stock</th>
+                                <th>Min Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="text-center">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+        
+        document.getElementById('userName').textContent = user.full_name || user.username;
+        
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                // Get products
+                const products = await api.get('/products');
+                document.getElementById('totalProducts').textContent = products.length;
+                
+                // Get customers
+                const customers = await api.get('/customers');
+                document.getElementById('totalCustomers').textContent = customers.length;
+                
+                // Get today's sales
+                const today = new Date().toISOString().split('T')[0];
+                const sales = await api.get(`/sales?start_date=${today}&end_date=${today}`);
+                
+                const todaySales = sales.length;
+                const todayRevenue = sales.reduce((sum, sale) => sum + sale.total, 0);
+                
+                document.getElementById('todaySales').textContent = todaySales;
+                document.getElementById('todayRevenue').textContent = formatCurrency(todayRevenue);
+                
+                // Load recent sales
+                const recentSales = await api.get('/sales');
+                displayRecentSales(recentSales.slice(0, 5));
+                
+                // Load low stock products
+                const lowStock = products.filter(p => p.quantity <= p.min_stock);
+                displayLowStock(lowStock);
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+        
+        function displayRecentSales(sales) {
+            const tbody = document.querySelector('#recentSales tbody');
+            
+            if (sales.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">No sales yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = sales.map(sale => `
+                <tr>
+                    <td>${sale.invoice_number}</td>
+                    <td>${sale.customer_name || 'Walk-in'}</td>
+                    <td>${formatCurrency(sale.total)}</td>
+                    <td><span class="badge">${sale.payment_method}</span></td>
+                    <td>${new Date(sale.created_at).toLocaleTimeString()}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function displayLowStock(products) {
+            const tbody = document.querySelector('#lowStock tbody');
+            
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center">No low stock items</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = products.map(product => `
+                <tr>
+                    <td>${product.name}</td>
+                    <td>${product.quantity}</td>
+                    <td>${product.min_stock}</td>
+                    <td><span class="alert alert-warning">Low Stock</span></td>
+                </tr>
+            `).join('');
+        }
+        
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(amount);
+        }
+        
+        // Load data on page load
+        loadDashboard();
+        
+        // Refresh every 30 seconds
+        setInterval(loadDashboard, 30000);
+    </script>
+</body>
+</html>
