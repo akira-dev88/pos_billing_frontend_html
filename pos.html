@@ -1,121 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>POS - Point of Sale</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS - Point of Sale</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+
 <body>
-    <div class="dashboard">
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <h3><i class="fas fa-cash-register"></i> POS System</h3>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
-                <a href="pos.html" class="active"><i class="fas fa-shopping-cart"></i> Point of Sale</a>
-                <a href="products.html"><i class="fas fa-box"></i> Products</a>
-                <a href="customers.html"><i class="fas fa-users"></i> Customers</a>
-                <a href="sales.html"><i class="fas fa-history"></i> Sales History</a>
-                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
-            </nav>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Primary">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon"><i class="fas fa-cash-register"></i></span>
+          <div class="brand-text">
+            <div class="brand-title">POS System</div>
+            <div class="brand-subtitle">Point of Sale</div>
+          </div>
         </div>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- Top Bar -->
-            <div class="top-bar">
-                <h2>Point of Sale</h2>
-                <div class="user-info">
-                    <span id="userName"></span>
-                    <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
-                </div>
-            </div>
+        <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
 
-            <!-- POS Container -->
-            <div class="pos-container">
-                <!-- Products Grid -->
-                <div>
-                    <div class="search-box">
-                        <i class="fas fa-search"></i>
-                        <input type="text" id="searchProduct" placeholder="Search products by name or barcode...">
-                    </div>
-                    
-                    <div class="product-grid" id="productGrid">
-                        <div class="spinner"></div>
-                    </div>
-                </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a>
+        <a href="pos.html" class="active"><i class="fas fa-shopping-cart"></i> <span>Point of Sale</span></a>
+        <a href="products.html"><i class="fas fa-box"></i> <span>Products</span></a>
+        <a href="customers.html"><i class="fas fa-users"></i> <span>Customers</span></a>
+        <a href="sales.html"><i class="fas fa-history"></i> <span>Sales History</span></a>
+        <a href="reports.html"><i class="fas fa-chart-bar"></i> <span>Reports</span></a>
+      </nav>
 
-                <!-- Cart -->
-                <div class="cart-container">
-                    <h3>Shopping Cart</h3>
-                    
-                    <div class="cart-items" id="cartItems">
-                        <p class="text-center">No items in cart</p>
-                    </div>
-                    
-                    <div class="cart-total">
-                        <div class="cart-total-row">
-                            <span>Subtotal:</span>
-                            <span id="subtotal">$0.00</span>
-                        </div>
-                        <div class="cart-total-row">
-                            <span>Tax (10%):</span>
-                            <span id="tax">$0.00</span>
-                        </div>
-                        <div class="cart-total-row total">
-                            <span>Total:</span>
-                            <span id="total">$0.00</span>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="customer">Customer (Optional)</label>
-                        <select id="customer" class="form-control">
-                            <option value="">Walk-in Customer</option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="paymentMethod">Payment Method</label>
-                        <select id="paymentMethod" class="form-control">
-                            <option value="cash">Cash</option>
-                            <option value="card">Card</option>
-                            <option value="mobile_payment">Mobile Payment</option>
-                        </select>
-                    </div>
-                    
-                    <button class="btn btn-success" style="width: 100%;" onclick="processSale()">
-                        <i class="fas fa-check"></i> Process Sale
-                    </button>
-                    
-                    <button class="btn btn-danger" style="width: 100%; margin-top: 0.5rem;" onclick="clearCart()">
-                        <i class="fas fa-trash"></i> Clear Cart
-                    </button>
-                </div>
-            </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar" aria-hidden="true">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="user-chip-text">
+            <div class="muted">Signed in as</div>
+            <div class="user-chip-name" id="userName">-</div>
+          </div>
         </div>
-    </div>
+        <button class="btn btn-ghost w-100" type="button" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </aside>
 
-    <!-- Receipt Modal -->
-    <div id="receiptModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Sale Complete!</h3>
-                <span class="close" onclick="closeModal('receiptModal')">&times;</span>
+    <!-- Main -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title">Point of Sale</h1>
+          <div class="page-subtitle">Search items, build a cart, and complete a sale</div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-pill ready" id="posStatus" title="POS status">
+            <span class="dot"></span>
+            <span class="status-text">Ready</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- POS Layout -->
+      <section class="pos-layout" aria-label="POS">
+        <!-- Products -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Products</h2>
+            <div class="card-actions">
+              <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input
+                  type="text"
+                  id="searchProduct"
+                  placeholder="Search products by name or barcode..."
+                  autocomplete="off"
+                />
+              </div>
             </div>
-            <div id="receiptContent"></div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="closeModal('receiptModal')">
-                <i class="fas fa-print"></i> Print Receipt
+          </div>
+
+          <div class="card-body">
+            <div class="product-grid" id="productGrid" aria-live="polite">
+              <div class="spinner" aria-label="Loading products"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart -->
+        <aside class="card cart-card" aria-label="Cart">
+          <div class="card-header">
+            <h2 class="card-title">Shopping Cart</h2>
+            <div class="card-actions">
+              <button class="btn btn-ghost" type="button" onclick="clearCart()">
+                <i class="fas fa-trash"></i> Clear
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="cart-items" id="cartItems">
+              <p class="text-center muted">No items in cart</p>
+            </div>
+
+            <div class="cart-total">
+              <div class="cart-total-row">
+                <span class="muted">Subtotal</span>
+                <span id="subtotal">$0.00</span>
+              </div>
+              <div class="cart-total-row">
+                <span class="muted">Tax (10%)</span>
+                <span id="tax">$0.00</span>
+              </div>
+              <div class="cart-total-row total">
+                <span>Total</span>
+                <span id="total">$0.00</span>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="customer">Customer (Optional)</label>
+                <select id="customer" class="form-control">
+                  <option value="">Walk-in Customer</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" class="form-control">
+                  <option value="cash">Cash</option>
+                  <option value="card">Card</option>
+                  <option value="mobile_payment">Mobile Payment</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-primary w-100" type="button" onclick="processSale()">
+              <i class="fas fa-check"></i> Process Sale
             </button>
-        </div>
-    </div>
 
-    <script src="js/api.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/pos.js"></script>
+            <button class="btn btn-danger w-100 mt-2" type="button" onclick="clearCart()">
+              <i class="fas fa-trash"></i> Clear Cart
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="footer">
+        <span class="muted">POS</span>
+        <span class="muted">•</span>
+        <span class="muted">Tip: Use barcode scanner in the search field</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Receipt Modal (IDs unchanged) -->
+  <div id="receiptModal" class="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <div class="modal-header">
+        <h3 id="receiptTitle">Sale Complete!</h3>
+        <button class="icon-btn" type="button" aria-label="Close" onclick="closeModal('receiptModal')">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="receiptContent"></div>
+
+      <button class="btn btn-primary w-100" type="button" onclick="closeModal('receiptModal')">
+        <i class="fas fa-print"></i> Print Receipt
+      </button>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/pos.js"></script>
+
+  <script>
+    // Keep auth display consistent (doesn't affect your pos.js logic)
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!token) window.location.href = 'login.html';
+    document.getElementById('userName').textContent = user.full_name || user.username || 'User';
+
+    // Sidebar toggle (same as dashboard)
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    sidebarToggle?.addEventListener('click', () => {
+      document.body.classList.toggle('sidebar-collapsed');
+    });
+  </script>
 </body>
 </html>

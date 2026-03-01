@@ -1,207 +1,353 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>POS Dashboard</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Dashboard</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+
 <body>
-    <div class="dashboard">
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <h3><i class="fas fa-cash-register"></i> POS System</h3>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
-                <a href="pos.html"><i class="fas fa-shopping-cart"></i> Point of Sale</a>
-                <a href="products.html"><i class="fas fa-box"></i> Products</a>
-                <a href="customers.html"><i class="fas fa-users"></i> Customers</a>
-                <a href="sales.html"><i class="fas fa-history"></i> Sales History</a>
-                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
-            </nav>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Primary">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon"><i class="fas fa-cash-register"></i></span>
+          <div class="brand-text">
+            <div class="brand-title">POS System</div>
+            <div class="brand-subtitle">Dashboard</div>
+          </div>
         </div>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- Top Bar -->
-            <div class="top-bar">
-                <h2>Dashboard</h2>
-                <div class="user-info">
-                    <span id="userName"></span>
-                    <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
-                </div>
-            </div>
+        <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
 
-            <!-- Stats Cards -->
-            <div class="stats-grid" id="stats">
-                <div class="stat-card">
-                    <h4><i class="fas fa-box"></i> Total Products</h4>
-                    <div class="value" id="totalProducts">-</div>
-                </div>
-                <div class="stat-card">
-                    <h4><i class="fas fa-users"></i> Total Customers</h4>
-                    <div class="value" id="totalCustomers">-</div>
-                </div>
-                <div class="stat-card">
-                    <h4><i class="fas fa-shopping-cart"></i> Today's Sales</h4>
-                    <div class="value" id="todaySales">-</div>
-                </div>
-                <div class="stat-card">
-                    <h4><i class="fas fa-dollar-sign"></i> Today's Revenue</h4>
-                    <div class="value" id="todayRevenue">-</div>
-                </div>
-            </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="active"><i class="fas fa-home"></i> <span>Dashboard</span></a>
+        <a href="pos.html"><i class="fas fa-shopping-cart"></i> <span>Point of Sale</span></a>
+        <a href="products.html"><i class="fas fa-box"></i> <span>Products</span></a>
+        <a href="customers.html"><i class="fas fa-users"></i> <span>Customers</span></a>
+        <a href="sales.html"><i class="fas fa-history"></i> <span>Sales History</span></a>
+        <a href="reports.html"><i class="fas fa-chart-bar"></i> <span>Reports</span></a>
+      </nav>
 
-            <!-- Recent Sales -->
-            <div class="card">
-                <div class="card-header">
-                    <h3>Recent Sales</h3>
-                </div>
-                <div class="table-container">
-                    <table id="recentSales">
-                        <thead>
-                            <tr>
-                                <th>Invoice</th>
-                                <th>Customer</th>
-                                <th>Total</th>
-                                <th>Payment</th>
-                                <th>Time</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td colspan="5" class="text-center">Loading...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Low Stock Alert -->
-            <div class="card mt-4">
-                <div class="card-header">
-                    <h3>Low Stock Alert</h3>
-                </div>
-                <div class="table-container">
-                    <table id="lowStock">
-                        <thead>
-                            <tr>
-                                <th>Product</th>
-                                <th>Current Stock</th>
-                                <th>Min Stock</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td colspan="4" class="text-center">Loading...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar" aria-hidden="true">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="user-chip-text">
+            <div class="muted">Signed in as</div>
+            <div class="user-chip-name" id="userName">-</div>
+          </div>
         </div>
-    </div>
+        <button class="btn btn-ghost w-100" type="button" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </aside>
 
-    <script src="js/api.js"></script>
-    <script src="js/auth.js"></script>
-    <script>
-        // Check authentication
-        const token = localStorage.getItem('token');
-        const user = JSON.parse(localStorage.getItem('user') || '{}');
-        
-        if (!token) {
-            window.location.href = 'login.html';
-        }
-        
-        document.getElementById('userName').textContent = user.full_name || user.username;
-        
-        // Load dashboard data
-        async function loadDashboard() {
-            try {
-                // Get products
-                const products = await api.get('/products');
-                document.getElementById('totalProducts').textContent = products.length;
-                
-                // Get customers
-                const customers = await api.get('/customers');
-                document.getElementById('totalCustomers').textContent = customers.length;
-                
-                // Get today's sales
-                const today = new Date().toISOString().split('T')[0];
-                const sales = await api.get(`/sales?start_date=${today}&end_date=${today}`);
-                
-                const todaySales = sales.length;
-                const todayRevenue = sales.reduce((sum, sale) => sum + sale.total, 0);
-                
-                document.getElementById('todaySales').textContent = todaySales;
-                document.getElementById('todayRevenue').textContent = formatCurrency(todayRevenue);
-                
-                // Load recent sales
-                const recentSales = await api.get('/sales');
-                displayRecentSales(recentSales.slice(0, 5));
-                
-                // Load low stock products
-                const lowStock = products.filter(p => p.quantity <= p.min_stock);
-                displayLowStock(lowStock);
-                
-            } catch (error) {
-                console.error('Error loading dashboard:', error);
-            }
-        }
-        
-        function displayRecentSales(sales) {
-            const tbody = document.querySelector('#recentSales tbody');
-            
-            if (sales.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center">No sales yet</td></tr>';
-                return;
-            }
-            
-            tbody.innerHTML = sales.map(sale => `
-                <tr>
-                    <td>${sale.invoice_number}</td>
-                    <td>${sale.customer_name || 'Walk-in'}</td>
-                    <td>${formatCurrency(sale.total)}</td>
-                    <td><span class="badge">${sale.payment_method}</span></td>
-                    <td>${new Date(sale.created_at).toLocaleTimeString()}</td>
-                </tr>
-            `).join('');
-        }
-        
-        function displayLowStock(products) {
-            const tbody = document.querySelector('#lowStock tbody');
-            
-            if (products.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="text-center">No low stock items</td></tr>';
-                return;
-            }
-            
-            tbody.innerHTML = products.map(product => `
-                <tr>
-                    <td>${product.name}</td>
-                    <td>${product.quantity}</td>
-                    <td>${product.min_stock}</td>
-                    <td><span class="alert alert-warning">Low Stock</span></td>
-                </tr>
-            `).join('');
-        }
-        
-        function formatCurrency(amount) {
-            return new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: 'USD'
-            }).format(amount);
-        }
-        
-        // Load data on page load
-        loadDashboard();
-        
-        // Refresh every 30 seconds
-        setInterval(loadDashboard, 30000);
-    </script>
+    <!-- Main -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title">Dashboard</h1>
+          <div class="page-subtitle">Overview of sales, customers, and inventory</div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-pill" id="syncStatus" title="Data refresh status">
+            <span class="dot"></span>
+            <span class="status-text">Ready</span>
+          </div>
+
+          <button class="btn btn-primary" id="refreshBtn" type="button">
+            <i class="fas fa-rotate"></i> Refresh
+          </button>
+        </div>
+      </header>
+
+      <!-- Error banner -->
+      <section class="banner banner-danger hidden" id="errorBanner" role="alert">
+        <div class="banner-title"><i class="fas fa-triangle-exclamation"></i> Unable to load dashboard</div>
+        <div class="banner-text" id="errorText">Please try again.</div>
+      </section>
+
+      <!-- Stats Cards -->
+      <section class="stats-grid" id="stats" aria-label="Key metrics">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-box"></i></div>
+          <div class="stat-meta">
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value" id="totalProducts">-</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-meta">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value" id="totalCustomers">-</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+          <div class="stat-meta">
+            <div class="stat-label">Today's Sales</div>
+            <div class="stat-value" id="todaySales">-</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+          <div class="stat-meta">
+            <div class="stat-label">Today's Revenue</div>
+            <div class="stat-value" id="todayRevenue">-</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Sales -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Sales</h2>
+          <div class="card-actions">
+            <a class="link" href="sales.html"><i class="fas fa-arrow-right"></i> View all</a>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table id="recentSales">
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Customer</th>
+                <th class="text-right">Total</th>
+                <th>Payment</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="5" class="text-center muted">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Low Stock Alert -->
+      <section class="card mt-4">
+        <div class="card-header">
+          <h2 class="card-title">Low Stock Alert</h2>
+          <div class="card-actions">
+            <a class="link" href="products.html"><i class="fas fa-arrow-right"></i> Manage stock</a>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table id="lowStock">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="text-right">Current Stock</th>
+                <th class="text-right">Min Stock</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" class="text-center muted">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span class="muted">POS Dashboard</span>
+        <span class="muted">•</span>
+        <span class="muted" id="lastUpdated">Last updated: -</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    // ---------------------------
+    // Auth check (unchanged logic)
+    // ---------------------------
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (!token) {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('userName').textContent = user.full_name || user.username || 'User';
+
+    // ---------------------------
+    // UI helpers (safe additions)
+    // ---------------------------
+    const syncStatus = document.getElementById('syncStatus');
+    const errorBanner = document.getElementById('errorBanner');
+    const errorText = document.getElementById('errorText');
+    const lastUpdated = document.getElementById('lastUpdated');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    sidebarToggle?.addEventListener('click', () => {
+      document.body.classList.toggle('sidebar-collapsed');
+    });
+
+    refreshBtn?.addEventListener('click', () => loadDashboard());
+
+    function setStatus(state, text) {
+      // state: 'ready' | 'loading' | 'error'
+      syncStatus.classList.remove('ready', 'loading', 'error');
+      syncStatus.classList.add(state);
+      syncStatus.querySelector('.status-text').textContent = text;
+    }
+
+    function showError(message) {
+      errorText.textContent = message || 'Please try again.';
+      errorBanner.classList.remove('hidden');
+    }
+
+    function hideError() {
+      errorBanner.classList.add('hidden');
+    }
+
+    // Escape output to prevent accidental HTML injection from API strings
+    function escapeHTML(value) {
+      const s = String(value ?? '');
+      return s.replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    // ---------------------------
+    // Load dashboard data (same API calls/endpoints)
+    // ---------------------------
+    async function loadDashboard() {
+      setStatus('loading', 'Syncing...');
+      hideError();
+
+      // keep existing values until new ones arrive (prevents flicker)
+      try {
+        // Get products
+        const products = await api.get('/products');
+        document.getElementById('totalProducts').textContent = products.length;
+
+        // Get customers
+        const customers = await api.get('/customers');
+        document.getElementById('totalCustomers').textContent = customers.length;
+
+        // Get today's sales
+        const today = new Date().toISOString().split('T')[0];
+        const sales = await api.get(`/sales?start_date=${today}&end_date=${today}`);
+
+        const todaySales = sales.length;
+        const todayRevenue = sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+
+        document.getElementById('todaySales').textContent = todaySales;
+        document.getElementById('todayRevenue').textContent = formatCurrency(todayRevenue);
+
+        // Load recent sales
+        const recentSales = await api.get('/sales');
+        displayRecentSales(recentSales.slice(0, 5));
+
+        // Load low stock products
+        const lowStock = products.filter(p => (Number(p.quantity) || 0) <= (Number(p.min_stock) || 0));
+        displayLowStock(lowStock);
+
+        lastUpdated.textContent = 'Last updated: ' + new Date().toLocaleString();
+        setStatus('ready', 'Up to date');
+      } catch (error) {
+        console.error('Error loading dashboard:', error);
+        setStatus('error', 'Failed');
+        showError(error?.message || 'Could not fetch data from server.');
+      }
+    }
+
+    function displayRecentSales(sales) {
+      const tbody = document.querySelector('#recentSales tbody');
+
+      if (!Array.isArray(sales) || sales.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center muted">No sales yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = sales.map(sale => {
+        const invoice = escapeHTML(sale.invoice_number);
+        const customer = escapeHTML(sale.customer_name || 'Walk-in');
+        const payment = escapeHTML(sale.payment_method || '-');
+        const total = formatCurrency(Number(sale.total) || 0);
+
+        let timeText = '-';
+        try { timeText = new Date(sale.created_at).toLocaleTimeString(); } catch (_) {}
+
+        return `
+          <tr>
+            <td><span class="mono">${invoice}</span></td>
+            <td>${customer}</td>
+            <td class="text-right"><strong>${total}</strong></td>
+            <td><span class="badge">${payment}</span></td>
+            <td>${escapeHTML(timeText)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function displayLowStock(products) {
+      const tbody = document.querySelector('#lowStock tbody');
+
+      if (!Array.isArray(products) || products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center muted">No low stock items</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = products.map(product => {
+        const name = escapeHTML(product.name);
+        const qty = Number(product.quantity) || 0;
+        const min = Number(product.min_stock) || 0;
+
+        return `
+          <tr>
+            <td>${name}</td>
+            <td class="text-right">${qty}</td>
+            <td class="text-right">${min}</td>
+            <td><span class="pill pill-warn"><i class="fas fa-triangle-exclamation"></i> Low Stock</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(Number(amount) || 0);
+    }
+
+    // Initial load
+    loadDashboard();
+
+    // Refresh every 30 seconds (unchanged behavior)
+    setInterval(loadDashboard, 30000);
+  </script>
 </body>
 </html>

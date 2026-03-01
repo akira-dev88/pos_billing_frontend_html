@@ -1,142 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Products Management</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products Management</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+
 <body>
-    <div class="dashboard">
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <div class="sidebar-header">
-                <h3><i class="fas fa-cash-register"></i> POS System</h3>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
-                <a href="pos.html"><i class="fas fa-shopping-cart"></i> Point of Sale</a>
-                <a href="products.html" class="active"><i class="fas fa-box"></i> Products</a>
-                <a href="customers.html"><i class="fas fa-users"></i> Customers</a>
-                <a href="sales.html"><i class="fas fa-history"></i> Sales History</a>
-                <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
-            </nav>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Primary">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon"><i class="fas fa-cash-register"></i></span>
+          <div class="brand-text">
+            <div class="brand-title">POS System</div>
+            <div class="brand-subtitle">Products</div>
+          </div>
         </div>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- Top Bar -->
-            <div class="top-bar">
-                <h2>Products Management</h2>
-                <div class="user-info">
-                    <span id="userName"></span>
-                    <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
-                </div>
-            </div>
+        <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
 
-            <!-- Actions -->
-            <div class="card">
-                <div class="card-header">
-                    <h3>All Products</h3>
-                    <button class="btn btn-primary" onclick="openModal('productModal')">
-                        <i class="fas fa-plus"></i> Add Product
-                    </button>
-                </div>
-                
-                <div class="search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="searchProduct" placeholder="Search products...">
-                </div>
-                
-                <div class="table-container">
-                    <table id="productsTable">
-                        <thead>
-                            <tr>
-                                <th>Barcode</th>
-                                <th>Name</th>
-                                <th>Price</th>
-                                <th>Stock</th>
-                                <th>Category</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td colspan="6" class="text-center">Loading...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a>
+        <a href="pos.html"><i class="fas fa-shopping-cart"></i> <span>Point of Sale</span></a>
+        <a href="products.html" class="active"><i class="fas fa-box"></i> <span>Products</span></a>
+        <a href="customers.html"><i class="fas fa-users"></i> <span>Customers</span></a>
+        <a href="sales.html"><i class="fas fa-history"></i> <span>Sales History</span></a>
+        <a href="reports.html"><i class="fas fa-chart-bar"></i> <span>Reports</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar" aria-hidden="true">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="user-chip-text">
+            <div class="muted">Signed in as</div>
+            <div class="user-chip-name" id="userName">-</div>
+          </div>
         </div>
+        <button class="btn btn-ghost w-100" type="button" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title">Products Management</h1>
+          <div class="page-subtitle">Create, search, and manage inventory items</div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="btn btn-primary" type="button" onclick="openModal('productModal')">
+            <i class="fas fa-plus"></i> Add Product
+          </button>
+        </div>
+      </header>
+
+      <!-- Products Table -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">All Products</h2>
+
+          <div class="card-actions">
+            <div class="search-box search-box--sm">
+              <i class="fas fa-search"></i>
+              <input type="text" id="searchProduct" placeholder="Search products..." autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table id="productsTable">
+            <thead>
+              <tr>
+                <th>Barcode</th>
+                <th>Name</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Stock</th>
+                <th>Category</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" class="text-center muted">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span class="muted">Products</span>
+        <span class="muted">•</span>
+        <span class="muted">Tip: Keep minimum stock updated for alerts</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Product Modal (IDs unchanged) -->
+  <div id="productModal" class="modal" aria-hidden="true">
+    <div class="modal-content modal-content--form" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Product</h3>
+        <button class="icon-btn" type="button" aria-label="Close" onclick="closeModal('productModal')">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="productForm" class="form" novalidate>
+        <input type="hidden" id="productId">
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="barcode">Barcode</label>
+            <input type="text" id="barcode" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="unit">Unit</label>
+            <input type="text" id="unit" class="form-control" value="pcs">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" class="form-control" rows="3" placeholder="Optional notes..."></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="price">Price</label>
+            <input type="number" id="price" class="form-control" step="0.01" required>
+          </div>
+
+          <div class="form-group">
+            <label for="cost_price">Cost Price</label>
+            <input type="number" id="cost_price" class="form-control" step="0.01">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="category_id">Category</label>
+          <select id="category_id" class="form-control" required>
+            <option value="">Select Category</option>
+          </select>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="quantity">Initial Stock</label>
+            <input type="number" id="quantity" class="form-control" value="0">
+          </div>
+
+          <div class="form-group">
+            <label for="min_stock">Minimum Stock</label>
+            <input type="number" id="min_stock" class="form-control" value="5">
+          </div>
+
+          <div class="form-group">
+            <label for="unitDisplay">Quick Unit</label>
+            <div class="segmented" role="group" aria-label="Unit quick set">
+              <button class="seg-btn" type="button" data-unit="pcs">pcs</button>
+              <button class="seg-btn" type="button" data-unit="kg">kg</button>
+              <button class="seg-btn" type="button" data-unit="ltr">ltr</button>
+            </div>
+            <!-- unitDisplay is just a label; actual value goes to #unit -->
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fas fa-floppy-disk"></i> Save Product
+        </button>
+      </form>
     </div>
+  </div>
 
-    <!-- Product Modal -->
-    <div id="productModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="modalTitle">Add Product</h3>
-                <span class="close" onclick="closeModal('productModal')">&times;</span>
-            </div>
-            
-            <form id="productForm">
-                <input type="hidden" id="productId">
-                
-                <div class="form-group">
-                    <label for="barcode">Barcode</label>
-                    <input type="text" id="barcode" class="form-control" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="name">Name</label>
-                    <input type="text" id="name" class="form-control" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="description">Description</label>
-                    <textarea id="description" class="form-control" rows="3"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label for="price">Price</label>
-                    <input type="number" id="price" class="form-control" step="0.01" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="cost_price">Cost Price</label>
-                    <input type="number" id="cost_price" class="form-control" step="0.01">
-                </div>
-                
-                <div class="form-group">
-                    <label for="category_id">Category</label>
-                    <select id="category_id" class="form-control" required>
-                        <option value="">Select Category</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="quantity">Initial Stock</label>
-                    <input type="number" id="quantity" class="form-control" value="0">
-                </div>
-                
-                <div class="form-group">
-                    <label for="min_stock">Minimum Stock</label>
-                    <input type="number" id="min_stock" class="form-control" value="5">
-                </div>
-                
-                <div class="form-group">
-                    <label for="unit">Unit</label>
-                    <input type="text" id="unit" class="form-control" value="pcs">
-                </div>
-                
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Product</button>
-            </form>
-        </div>
-    </div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products.js"></script>
 
-    <script src="js/api.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/products.js"></script>
+  <script>
+    // Keep auth display consistent (doesn't affect products.js logic)
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!token) window.location.href = 'login.html';
+    document.getElementById('userName').textContent = user.full_name || user.username || 'User';
+
+    // Sidebar toggle
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    sidebarToggle?.addEventListener('click', () => {
+      document.body.classList.toggle('sidebar-collapsed');
+    });
+
+    // Optional UI helper: quick-set unit buttons (safe; doesn't touch API)
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const unit = btn.getAttribute('data-unit');
+        const unitInput = document.getElementById('unit');
+        if (unitInput) unitInput.value = unit;
+      });
+    });
+
+    function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+
+  modal.style.display = 'block';
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+
+  modal.style.display = 'none';
+  modal.setAttribute('aria-hidden', 'true');
+}
+  </script>
 </body>
 </html>
